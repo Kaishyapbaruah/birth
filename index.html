@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      text-align: center;
+    }
+    #countdown {
+      font-size: 2.5em;
+      margin-top: 100px;
+    }
+    #surprise {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .image-slider img {
+      width: 300px;
+      height: 400px;
+      object-fit: cover;
+      border-radius: 20px;
+      margin: 20px auto;
+      display: none;
+      box-shadow: 0 0 15px #ff66cc;
+    }
+    .image-slider img.active {
+      display: block;
+    }
+    #message {
+      font-size: 2em;
+      margin-top: 20px;
+      animation: fadeIn 2s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .emoji {
+      position: absolute;
+      font-size: 2em;
+      animation: float 5s linear infinite;
+      opacity: 0.8;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); }
+      100% { transform: translateY(-100vh) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="countdown">
+  🎁 Surprise is coming at 7:25 PM! 🎉<br>
+  <span id="timer"></span>
+</div>
+
+<div id="surprise">
+  <audio id="bdaySong" src="song.mp3" autoplay></audio>
+
+  <div class="image-slider" id="slider">
+    <!-- 10 images -->
+    <img src="images/1.jpg" class="active">
+    <img src="images/2.jpg">
+    <img src="images/3.jpg">
+    <img src="images/4.jpg">
+    <img src="images/5.jpg">
+    <img src="images/6.jpg">
+    <img src="images/7.jpg">
+    <img src="images/8.jpg">
+    <img src="images/9.jpg">
+    <img src="images/10.jpg">
+  </div>
+
+  <div id="message">
+    🎉 Happy Birthday My Queen 👑<br>
+    You're the light of my life 💖<br>
+    I love you forever! 💕
+  </div>
+</div>
+
+<script>
+  const surpriseTime = new Date("2025-08-07T19:25:00").getTime();
+  const timerEl = document.getElementById("timer");
+  const countdownEl = document.getElementById("countdown");
+  const surpriseEl = document.getElementById("surprise");
+  const audio = document.getElementById("bdaySong");
+  const images = document.querySelectorAll('.image-slider img');
+
+  const emojis = ["🎉", "🎂", "🎈", "💖", "✨", "👑", "😍"];
+  const createEmoji = () => {
+    const emoji = document.createElement("div");
+    emoji.classList.add("emoji");
+    emoji.style.left = `${Math.random() * 100}vw`;
+    emoji.style.animationDuration = `${3 + Math.random() * 3}s`;
+    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    document.body.appendChild(emoji);
+    setTimeout(() => emoji.remove(), 6000);
+  };
+
+  setInterval(createEmoji, 500);
+
+  const updateTimer = () => {
+    const now = new Date().getTime();
+    const distance = surpriseTime - now;
+
+    if (distance > 0) {
+      const hrs = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((distance % (1000 * 60)) / 1000);
+      timerEl.textContent = `${hrs}h ${mins}m ${secs}s`;
+    } else {
+      countdownEl.style.display = "none";
+      surpriseEl.style.display = "flex";
+      audio.play();
+      startImageSlider();
+      clearInterval(timerInterval);
+    }
+  };
+
+  const startImageSlider = () => {
+    let index = 0;
+    setInterval(() => {
+      images.forEach((img, i) => {
+        img.classList.toggle("active", i === index);
+      });
+      index = (index + 1) % images.length;
+    }, 3000);
+  };
+
+  const timerInterval = setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>
